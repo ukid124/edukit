@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cambridge Lower Secondary - English</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #faf5ff; color: #1f2937; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+    .header { background: #7c3aed; color: #fff; padding: 18px 20px; text-align: center; }
+    .header h2 { margin: 0; font-size: 1.3rem; }
+    .header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .menu { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    label { font-weight: 600; font-size: 0.95rem; }
+    input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    button { background: #7c3aed; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #6d28d9; }
+    .chat { display: none; flex-direction: column; height: 500px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 600; }
+    .reset-btn { background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; font-size: 0.8rem; }
+    .chat-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 0.95rem; line-height: 1.4; }
+    .bot { background: #e2e8f0; align-self: flex-start; }
+    .user { background: #7c3aed; color: #fff; align-self: flex-end; }
+    .options { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .opt-btn { background: #fff; color: #7c3aed; border: 1px solid #7c3aed; text-align: left; font-weight: 500; }
+    .opt-btn:hover { background: #f3e8ff; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h2>📖 Cambridge English AI</h2>
+    <p>Lower Secondary Learner's & Workbook Quiz</p>
+  </div>
+  <div class="menu" id="menu">
+    <label for="age">Enter Your Age (11–14):</label>
+    <input type="number" id="age" min="11" max="14" value="12">
+    <button onclick="startQuiz()">Start English Quiz</button>
+  </div>
+  <div class="chat" id="chat">
+    <div class="top-bar">
+      <span id="badge">Stage 7 English</span>
+      <button class="reset-btn" onclick="location.reload()">Restart</button>
+    </div>
+    <div class="chat-box" id="box"></div>
+    <div class="options" id="opts"></div>
+  </div>
+</div>
+<script>
+  const questions = {
+    7: [
+      { q: "Stage 7 Figurative Language: 'The wind whispered through the dark trees.'", options: ["Simile", "Personification", "Alliteration"], answer: 1, tip: "Personification gives human qualities (whispering) to non-human things." },
+      { q: "Stage 7 Grammar: Identify the adverb: 'She quickly solved the puzzle.'", options: ["She", "Quickly", "Solved"], answer: 1, tip: "Adverbs describe how an action is done and often end in -ly." },
+      { q: "Stage 7 Writing: What is the role of a topic sentence?", options: ["Introduces the paragraph's main idea", "Ends the essay", "Lists sources"], answer: 0, tip: "A topic sentence tells the reader what the paragraph is about." },
+      { q: "Stage 7 Punctuation: Which punctuation shows possession?", options: ["Apostrophe (')", "Semicolon (;)", "Hyphen (-)"], answer: 0, tip: "Example: 'Maya's book' uses an apostrophe." }
+    ],
+    8: [
+      { q: "Stage 8 Persuasion: What is a rhetorical question?", options: ["A question asked for effect without expecting an answer", "A math problem", "A factual survey"], answer: 0, tip: "Rhetorical questions encourage the reader to agree with the writer." },
+      { q: "Stage 8 Vocabulary: Which word is a synonym for 'ambiguous'?", options: ["Unclear", "Certain", "Loud"], answer: 0, tip: "Ambiguous means open to more than one interpretation." },
+      { q: "Stage 8 Fiction: What is 'foreshadowing'?", options: ["Hints about what will happen later", "Describing the setting", "First-person narration"], answer: 0, tip: "Authors drop early clues to build suspense." },
+      { q: "Stage 8 Clauses: Identify the subordinate clause: 'Although it rained, we played outside.'", options: ["Although it rained", "we played outside", "played outside"], answer: 0, tip: "It starts with a subordinating conjunction ('Although') and cannot stand alone." }
+    ],
+    9: [
+      { q: "Stage 9 Analysis: What is 'irony' in literature?", options: ["A contrast between expectation and reality", "Repeating consonant sounds", "Comparing using 'like' or 'as'"], answer: 0, tip: "Irony occurs when the outcome is the opposite of what was expected." },
+      { q: "Stage 9 Grammar: Which sentence uses the passive voice?", options: ["The experiment was completed by the students.", "The students completed the experiment.", "Students complete experiments."], answer: 0, tip: "In passive voice, the subject receives the action." },
+      { q: "Stage 9 Rhetoric: What does 'ethos' appeal to in a speech?", options: ["Credibility and trust", "Strong fear or anger", "Numbers and statistics"], answer: 0, tip: "Ethos establishes the speaker's authority and trustworthiness." },
+      { q: "Stage 9 Tone: What does a 'cynical' tone suggest?", options: ["Distrustful of people's motives", "Cheerful and hopeful", "Confused and uncertain"], answer: 0, tip: "A cynical writer doubts sincerity and expects selfishness." }
+    ]
+  };
+  let list = [], idx = 0, score = 0;
+  function startQuiz() {
+    const age = parseInt(document.getElementById('age').value);
+    if (isNaN(age) || age < 10 || age > 16) return alert("Please enter an age between 11 and 14.");
+    const stage = age <= 11 ? 7 : (age === 12 ? 8 : 9);
+    list = questions[stage]; idx = 0; score = 0;
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('chat').style.display = 'flex';
+    document.getElementById('badge').textContent = `Stage ${stage} • English`;
+    document.getElementById('box').innerHTML = '';
+    addMsg(`Welcome! Loaded **Cambridge Stage ${stage} English**. Let's begin!`, 'bot');
+    setTimeout(nextQ, 500);
+  }
+  function addMsg(txt, cls) {
+    const d = document.createElement('div');
+    d.className = `msg ${cls}`;
+    d.innerHTML = txt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    const box = document.getElementById('box');
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+  function nextQ() {
+    const opts = document.getElementById('opts'); opts.innerHTML = '';
+    if (idx >= list.length) {
+      addMsg(`🎉 Done! You scored **${score} out of ${list.length}**.`, 'bot');
+      const b = document.createElement('button'); b.textContent = 'Try Again'; b.onclick = startQuiz; opts.appendChild(b);
+      return;
+    }
+    const item = list[idx];
+    addMsg(`**Q${idx + 1}:** ${item.q}`, 'bot');
+    item.options.forEach((o, i) => {
+      const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = o;
+      b.onclick = () => {
+        opts.innerHTML = ''; addMsg(o, 'user');
+        if (i === item.answer) { score++; addMsg(`✅ **Correct!** ${item.tip}`, 'bot'); }
+        else { addMsg(`❌ **Answer:** ${item.options[item.answer]}. ${item.tip}`, 'bot'); }
+        idx++; setTimeout(nextQ, 1100);
+      };
+      opts.appendChild(b);
+    });
+  }
+</script>
+</body>
+</html>

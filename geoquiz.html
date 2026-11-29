@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cambridge Lower Secondary - Geography</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #ecfdf5; color: #1f2937; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+    .header { background: #059669; color: #fff; padding: 18px 20px; text-align: center; }
+    .header h2 { margin: 0; font-size: 1.3rem; }
+    .header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .menu { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    label { font-weight: 600; font-size: 0.95rem; }
+    input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    button { background: #059669; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #047857; }
+    .chat { display: none; flex-direction: column; height: 500px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 600; }
+    .reset-btn { background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; font-size: 0.8rem; }
+    .chat-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 0.95rem; line-height: 1.4; }
+    .bot { background: #e2e8f0; align-self: flex-start; }
+    .user { background: #059669; color: #fff; align-self: flex-end; }
+    .options { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .opt-btn { background: #fff; color: #059669; border: 1px solid #059669; text-align: left; font-weight: 500; }
+    .opt-btn:hover { background: #d1fae5; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h2>🌍 Cambridge Geography AI</h2>
+    <p>Lower Secondary Learner's & Workbook Quiz</p>
+  </div>
+  <div class="menu" id="menu">
+    <label for="age">Enter Your Age (11–14):</label>
+    <input type="number" id="age" min="11" max="14" value="12">
+    <button onclick="startQuiz()">Start Geography Quiz</button>
+  </div>
+  <div class="chat" id="chat">
+    <div class="top-bar">
+      <span id="badge">Stage 7 Geography</span>
+      <button class="reset-btn" onclick="location.reload()">Restart</button>
+    </div>
+    <div class="chat-box" id="box"></div>
+    <div class="options" id="opts"></div>
+  </div>
+</div>
+<script>
+  const questions = {
+    7: [
+      { q: "Stage 7 Weather: Which instrument measures atmospheric pressure?", options: ["Anemometer", "Barometer", "Hygrometer"], answer: 1, tip: "A barometer measures air pressure; an anemometer measures wind speed." },
+      { q: "Stage 7 Settlements: What is a 'site' in settlement geography?", options: ["The exact ground a settlement is built on", "Distance to the nearest city", "Total population"], answer: 0, tip: "Site refers to the physical land where a town was first built." },
+      { q: "Stage 7 Maps: What do contour lines on a map show?", options: ["Rainfall levels", "Height and shape of the land", "Population density"], answer: 1, tip: "Contour lines connect points of equal height above sea level." },
+      { q: "Stage 7 Resources: Which of these is a renewable energy source?", options: ["Solar power", "Coal", "Natural gas"], answer: 0, tip: "Solar energy naturally replenishes and will not run out." }
+    ],
+    8: [
+      { q: "Stage 8 Tectonics: Which plate boundary forms when two plates move apart?", options: ["Divergent (Constructive)", "Convergent (Destructive)", "Conservative"], answer: 0, tip: "Divergent plates pull apart, letting magma rise to create new crust." },
+      { q: "Stage 8 Population: What does a wide base on a population pyramid mean?", options: ["A high birth rate", "An aging population", "Low life expectancy"], answer: 0, tip: "Wide bottom bars represent a large number of young children." },
+      { q: "Stage 8 Rivers: Which river process scrapes the bed using carried pebbles?", options: ["Abrasion", "Attrition", "Solution"], answer: 0, tip: "Abrasion acts like sandpaper along the riverbed and banks." },
+      { q: "Stage 8 Coasts: What landform is created when a sea arch collapses?", options: ["Sea stack", "Spit", "Lagoon"], answer: 0, tip: "When the roof of an arch collapses, an isolated pillar (stack) remains." }
+    ],
+    9: [
+      { q: "Stage 9 Globalization: What does TNC stand for?", options: ["Transnational Corporation", "Total National Census", "Tectonic North Crust"], answer: 0, tip: "TNCs are large businesses operating in multiple countries." },
+      { q: "Stage 9 Sustainability: What is the goal of sustainable development?", options: ["Meet today's needs without harming future generations", "Use fossil fuels faster", "Stop global trade"], answer: 0, tip: "Sustainability balances economic growth with environmental care." },
+      { q: "Stage 9 Climate: Which gas is the main driver of the enhanced greenhouse effect?", options: ["Carbon dioxide (CO₂)", "Oxygen (O₂)", "Nitrogen (N₂)"], answer: 0, tip: "Burning fossil fuels releases trapped CO₂ into the atmosphere." },
+      { q: "Stage 9 Development: Which indicator combines life expectancy, education, and income?", options: ["HDI (Human Development Index)", "GDP per capita", "Birth rate"], answer: 0, tip: "HDI measures both social and economic development." }
+    ]
+  };
+  let list = [], idx = 0, score = 0;
+  function startQuiz() {
+    const age = parseInt(document.getElementById('age').value);
+    if (isNaN(age) || age < 10 || age > 16) return alert("Please enter an age between 11 and 14.");
+    const stage = age <= 11 ? 7 : (age === 12 ? 8 : 9);
+    list = questions[stage]; idx = 0; score = 0;
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('chat').style.display = 'flex';
+    document.getElementById('badge').textContent = `Stage ${stage} • Geography`;
+    document.getElementById('box').innerHTML = '';
+    addMsg(`Welcome! Loaded **Cambridge Stage ${stage} Geography**. Let's begin!`, 'bot');
+    setTimeout(nextQ, 500);
+  }
+  function addMsg(txt, cls) {
+    const d = document.createElement('div');
+    d.className = `msg ${cls}`;
+    d.innerHTML = txt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    const box = document.getElementById('box');
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+  function nextQ() {
+    const opts = document.getElementById('opts'); opts.innerHTML = '';
+    if (idx >= list.length) {
+      addMsg(`🎉 Done! You scored **${score} out of ${list.length}**.`, 'bot');
+      const b = document.createElement('button'); b.textContent = 'Try Again'; b.onclick = startQuiz; opts.appendChild(b);
+      return;
+    }
+    const item = list[idx];
+    addMsg(`**Q${idx + 1}:** ${item.q}`, 'bot');
+    item.options.forEach((o, i) => {
+      const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = o;
+      b.onclick = () => {
+        opts.innerHTML = ''; addMsg(o, 'user');
+        if (i === item.answer) { score++; addMsg(`✅ **Correct!** ${item.tip}`, 'bot'); }
+        else { addMsg(`❌ **Answer:** ${item.options[item.answer]}. ${item.tip}`, 'bot'); }
+        idx++; setTimeout(nextQ, 1100);
+      };
+      opts.appendChild(b);
+    });
+  }
+</script>
+</body>
+</html>

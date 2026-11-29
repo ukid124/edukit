@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cambridge Lower Secondary - Mathematics</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #eff6ff; color: #1f2937; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #fff; width: 100%; max-width: 480px; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; }
+    .header { background: #2563eb; color: #fff; padding: 18px 20px; text-align: center; }
+    .header h2 { margin: 0; font-size: 1.3rem; }
+    .header p { margin: 4px 0 0; font-size: 0.85rem; opacity: 0.9; }
+    .menu { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+    label { font-weight: 600; font-size: 0.95rem; }
+    input { width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .chat { display: none; flex-direction: column; height: 500px; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-size: 0.85rem; font-weight: 600; }
+    .reset-btn { background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; font-size: 0.8rem; }
+    .chat-box { flex: 1; padding: 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .msg { max-width: 82%; padding: 10px 14px; border-radius: 14px; font-size: 0.95rem; line-height: 1.4; }
+    .bot { background: #e2e8f0; align-self: flex-start; }
+    .user { background: #2563eb; color: #fff; align-self: flex-end; }
+    .options { padding: 12px 16px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 8px; background: #f8fafc; }
+    .opt-btn { background: #fff; color: #2563eb; border: 1px solid #2563eb; text-align: left; font-weight: 500; }
+    .opt-btn:hover { background: #eff6ff; }
+  </style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <h2>📐 Cambridge Math AI</h2>
+    <p>Lower Secondary Learner's & Workbook Quiz</p>
+  </div>
+  <div class="menu" id="menu">
+    <label for="age">Enter Your Age (11–14):</label>
+    <input type="number" id="age" min="11" max="14" value="12">
+    <button onclick="startQuiz()">Start Math Quiz</button>
+  </div>
+  <div class="chat" id="chat">
+    <div class="top-bar">
+      <span id="badge">Stage 7 Math</span>
+      <button class="reset-btn" onclick="location.reload()">Restart</button>
+    </div>
+    <div class="chat-box" id="box"></div>
+    <div class="options" id="opts"></div>
+  </div>
+</div>
+<script>
+  const questions = {
+    7: [
+      { q: "Stage 7 Algebra: Simplify 3a + 4b + 2a - b", options: ["5a + 3b", "5a + 5b", "6a + 3b"], answer: 0, tip: "Combine like terms: 3a + 2a = 5a, and 4b - 1b = 3b." },
+      { q: "Stage 7 Integers: What is -8 + 13?", options: ["-21", "5", "-5"], answer: 1, tip: "Start at -8 on a number line and move 13 steps right." },
+      { q: "Stage 7 Fractions: Convert 3/4 to a decimal.", options: ["0.34", "0.75", "0.25"], answer: 1, tip: "Divide 3 by 4 (3 ÷ 4 = 0.75)." },
+      { q: "Stage 7 Angles: Angles on a straight line add up to...", options: ["90°", "180°", "360°"], answer: 1, tip: "A straight angle is always 180°." }
+    ],
+    8: [
+      { q: "Stage 8 Equations: Solve for x: 3x - 5 = 16", options: ["x = 7", "x = 21", "x = 3.6"], answer: 0, tip: "Add 5 to both sides (3x = 21), then divide by 3 (x = 7)." },
+      { q: "Stage 8 Ratio: Share $45 in the ratio 2 : 3.", options: ["$15 and $30", "$18 and $27", "$20 and $25"], answer: 1, tip: "Total parts = 5. Each part = $45 ÷ 5 = $9." },
+      { q: "Stage 8 Polygons: Sum of interior angles in a pentagon?", options: ["360°", "540°", "720°"], answer: 1, tip: "(5 - 2) × 180° = 540°." },
+      { q: "Stage 8 Percentages: Increase $80 by 15%.", options: ["$92", "$95", "$85"], answer: 0, tip: "10% of 80 is 8, 5% is 4. 80 + 12 = $92." }
+    ],
+    9: [
+      { q: "Stage 9 Algebra: Expand (x + 4)(x + 2)", options: ["x² + 6x + 8", "x² + 8x + 6", "x² + 6x + 6"], answer: 0, tip: "x² + 2x + 4x + 8 = x² + 6x + 8." },
+      { q: "Stage 9 Pythagoras: Right triangle legs are 6 cm and 8 cm. Hypotenuse?", options: ["10 cm", "14 cm", "100 cm"], answer: 0, tip: "√(6² + 8²) = √(36 + 64) = √100 = 10 cm." },
+      { q: "Stage 9 Indices: Simplify y⁵ × y³", options: ["y⁸", "y¹⁵", "y²"], answer: 0, tip: "Add the powers when multiplying the same base: 5 + 3 = 8." },
+      { q: "Stage 9 Standard Form: Write 45,000 in standard form.", options: ["4.5 × 10⁴", "45 × 10³", "4.5 × 10⁵"], answer: 0, tip: "Move the decimal 4 places left to get a number between 1 and 10." }
+    ]
+  };
+  let list = [], idx = 0, score = 0;
+  function startQuiz() {
+    const age = parseInt(document.getElementById('age').value);
+    if (isNaN(age) || age < 10 || age > 16) return alert("Please enter an age between 11 and 14.");
+    const stage = age <= 11 ? 7 : (age === 12 ? 8 : 9);
+    list = questions[stage]; idx = 0; score = 0;
+    document.getElementById('menu').style.display = 'none';
+    document.getElementById('chat').style.display = 'flex';
+    document.getElementById('badge').textContent = `Stage ${stage} • Mathematics`;
+    document.getElementById('box').innerHTML = '';
+    addMsg(`Welcome! Loaded **Cambridge Stage ${stage} Mathematics**. Let's begin!`, 'bot');
+    setTimeout(nextQ, 500);
+  }
+  function addMsg(txt, cls) {
+    const d = document.createElement('div');
+    d.className = `msg ${cls}`;
+    d.innerHTML = txt.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+    const box = document.getElementById('box');
+    box.appendChild(d); box.scrollTop = box.scrollHeight;
+  }
+  function nextQ() {
+    const opts = document.getElementById('opts'); opts.innerHTML = '';
+    if (idx >= list.length) {
+      addMsg(`🎉 Done! You scored **${score} out of ${list.length}**.`, 'bot');
+      const b = document.createElement('button'); b.textContent = 'Try Again'; b.onclick = startQuiz; opts.appendChild(b);
+      return;
+    }
+    const item = list[idx];
+    addMsg(`**Q${idx + 1}:** ${item.q}`, 'bot');
+    item.options.forEach((o, i) => {
+      const b = document.createElement('button'); b.className = 'opt-btn'; b.textContent = o;
+      b.onclick = () => {
+        opts.innerHTML = ''; addMsg(o, 'user');
+        if (i === item.answer) { score++; addMsg(`✅ **Correct!** ${item.tip}`, 'bot'); }
+        else { addMsg(`❌ **Answer:** ${item.options[item.answer]}. ${item.tip}`, 'bot'); }
+        idx++; setTimeout(nextQ, 1100);
+      };
+      opts.appendChild(b);
+    });
+  }
+</script>
+</body>
+</html>
